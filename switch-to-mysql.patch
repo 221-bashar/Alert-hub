@@ -1,0 +1,216 @@
+diff --git a/.env.example b/.env.example
+index fc89a0f..1297065 100644
+--- a/.env.example
++++ b/.env.example
+@@ -5,7 +5,7 @@
+ JWT_SECRET=change-me-to-a-long-random-string-of-at-least-32-characters
+ 
+ # Database (matches docker-compose.yml)
+-DB_URL=jdbc:postgresql://localhost:5432/alerthub
++DB_URL=jdbc:mysql://localhost:3306/alerthub
+ DB_USERNAME=alerthub
+ DB_PASSWORD=alerthub
+ 
+diff --git a/README.md b/README.md
+index 1780cfa..5b78578 100644
+--- a/README.md
++++ b/README.md
+@@ -44,7 +44,7 @@ Needs Java 21, Maven, Docker Desktop.
+ git clone <this repo>
+ cd alert-hub
+ cp .env.example .env              # fill in your own values
+-docker compose up -d              # Kafka, PostgreSQL, MongoDB
++docker compose up -d              # Kafka, MySQL, MongoDB
+ mvn clean install                 # builds every module
+ ```
+ 
+diff --git a/action-service/pom.xml b/action-service/pom.xml
+index 84d1aa2..2a99928 100644
+--- a/action-service/pom.xml
++++ b/action-service/pom.xml
+@@ -38,7 +38,7 @@
+             <groupId>org.springframework.cloud</groupId>
+             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+         </dependency>
+-        <!-- Add what your service needs below (JPA + PostgreSQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
++        <!-- Add what your service needs below (JPA + MySQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
+     </dependencies>
+ 
+     <build>
+diff --git a/docker-compose.yml b/docker-compose.yml
+index 42d5bad..f123bda 100644
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -1,4 +1,4 @@
+-# Local infrastructure for development. Owner: Member B.
++# Local infrastructure for development: Kafka, MySQL, MongoDB. Owner: Member B.
+ # Start:  docker compose up -d      Stop:  docker compose down      Wipe data:  docker compose down -v
+ # The services themselves run from IntelliJ (or mvn spring-boot:run) on their own ports.
+ 
+@@ -9,19 +9,20 @@ services:
+     ports:
+       - "9092:9092"
+ 
+-  postgres:
+-    image: postgres:16
+-    container_name: alerthub-postgres
++  mysql:
++    image: mysql:8.4                   # MySQL, as the spec requires
++    container_name: alerthub-mysql
+     environment:
+-      POSTGRES_USER: alerthub
+-      POSTGRES_PASSWORD: alerthub      # local only; never reuse for anything real
+-      POSTGRES_DB: alerthub
++      MYSQL_ROOT_PASSWORD: root        # local only; never reuse for anything real
++      MYSQL_DATABASE: alerthub
++      MYSQL_USER: alerthub
++      MYSQL_PASSWORD: alerthub
+     ports:
+-      - "5432:5432"
++      - "3306:3306"
+     volumes:
+-      - postgres-data:/var/lib/postgresql/data
++      - mysql-data:/var/lib/mysql
+     healthcheck:
+-      test: ["CMD-SHELL", "pg_isready -U alerthub"]
++      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+       interval: 5s
+       retries: 10
+ 
+@@ -34,5 +35,5 @@ services:
+       - mongo-data:/data/db
+ 
+ volumes:
+-  postgres-data:
++  mysql-data:
+   mongo-data:
+diff --git a/docs/decisions.md b/docs/decisions.md
+index 2ecb894..414b2f8 100644
+--- a/docs/decisions.md
++++ b/docs/decisions.md
+@@ -9,7 +9,7 @@ Status: **open** (not decided yet), **guess** (our working choice, not confirmed
+ |---|-------|----------|--------|--------------|------|
+ | 1 | Data files & CSV headers | Map from the real CSV headers in `data/`, not the PDF | The PDF has typos (see #16, #17) | guess | |
+ | 2 | Auth method | JWT with Spring Security | Stateless, works across services | open | |
+-| 3 | SQL database | PostgreSQL (lesson tip) or MySQL (PDF) | | open | |
++| 3 | SQL database | MySQL 8.4 | The spec requires MySQL | confirmed (spec) | 2026-12-10 |
+ | 4 | Same task in many scans | Update the row matched by provider + `task_id` | Re-inserting would multiply every count | open | |
+ | 5 | Metric scope | Count only tasks where `owner_id` = the action's owner | A manager's alert should count their own projects | open | |
+ | 6 | Threshold met | count >= threshold | | open | |
+diff --git a/email-sender-service/pom.xml b/email-sender-service/pom.xml
+index e0c9faf..27a782f 100644
+--- a/email-sender-service/pom.xml
++++ b/email-sender-service/pom.xml
+@@ -38,7 +38,7 @@
+             <groupId>org.springframework.cloud</groupId>
+             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+         </dependency>
+-        <!-- Add what your service needs below (JPA + PostgreSQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
++        <!-- Add what your service needs below (JPA + MySQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
+     </dependencies>
+ 
+     <build>
+diff --git a/evaluation-service/pom.xml b/evaluation-service/pom.xml
+index c82308f..dddf168 100644
+--- a/evaluation-service/pom.xml
++++ b/evaluation-service/pom.xml
+@@ -38,7 +38,7 @@
+             <groupId>org.springframework.cloud</groupId>
+             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+         </dependency>
+-        <!-- Add what your service needs below (JPA + PostgreSQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
++        <!-- Add what your service needs below (JPA + MySQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
+     </dependencies>
+ 
+     <build>
+diff --git a/loader-service/pom.xml b/loader-service/pom.xml
+index 8f449d0..8b4906a 100644
+--- a/loader-service/pom.xml
++++ b/loader-service/pom.xml
+@@ -38,7 +38,7 @@
+             <groupId>org.springframework.cloud</groupId>
+             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+         </dependency>
+-        <!-- Add what your service needs below (JPA + PostgreSQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
++        <!-- Add what your service needs below (JPA + MySQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
+     </dependencies>
+ 
+     <build>
+diff --git a/logger-service/pom.xml b/logger-service/pom.xml
+index 1547d81..b942114 100644
+--- a/logger-service/pom.xml
++++ b/logger-service/pom.xml
+@@ -38,7 +38,7 @@
+             <groupId>org.springframework.cloud</groupId>
+             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+         </dependency>
+-        <!-- Add what your service needs below (JPA + PostgreSQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
++        <!-- Add what your service needs below (JPA + MySQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
+     </dependencies>
+ 
+     <build>
+diff --git a/metric-service/pom.xml b/metric-service/pom.xml
+index 2c4608a..d9685e9 100644
+--- a/metric-service/pom.xml
++++ b/metric-service/pom.xml
+@@ -38,7 +38,7 @@
+             <groupId>org.springframework.cloud</groupId>
+             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+         </dependency>
+-        <!-- Add what your service needs below (JPA + PostgreSQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
++        <!-- Add what your service needs below (JPA + MySQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
+     </dependencies>
+ 
+     <build>
+diff --git a/processor-service/pom.xml b/processor-service/pom.xml
+index 60f88e5..970f692 100644
+--- a/processor-service/pom.xml
++++ b/processor-service/pom.xml
+@@ -38,7 +38,7 @@
+             <groupId>org.springframework.cloud</groupId>
+             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+         </dependency>
+-        <!-- Add what your service needs below (JPA + PostgreSQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
++        <!-- Add what your service needs below (JPA + MySQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
+     </dependencies>
+ 
+     <build>
+diff --git a/security-service/pom.xml b/security-service/pom.xml
+index 247f583..7cc20b7 100644
+--- a/security-service/pom.xml
++++ b/security-service/pom.xml
+@@ -38,7 +38,7 @@
+             <groupId>org.springframework.cloud</groupId>
+             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+         </dependency>
+-        <!-- Add what your service needs below (JPA + PostgreSQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
++        <!-- Add what your service needs below (JPA + MySQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
+     </dependencies>
+ 
+     <build>
+diff --git a/sms-sender-service/pom.xml b/sms-sender-service/pom.xml
+index d6197d2..41ba317 100644
+--- a/sms-sender-service/pom.xml
++++ b/sms-sender-service/pom.xml
+@@ -38,7 +38,7 @@
+             <groupId>org.springframework.cloud</groupId>
+             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+         </dependency>
+-        <!-- Add what your service needs below (JPA + PostgreSQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
++        <!-- Add what your service needs below (JPA + MySQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
+     </dependencies>
+ 
+     <build>
+diff --git a/user-service/pom.xml b/user-service/pom.xml
+index ae5f146..4b471ff 100644
+--- a/user-service/pom.xml
++++ b/user-service/pom.xml
+@@ -38,7 +38,7 @@
+             <groupId>org.springframework.cloud</groupId>
+             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+         </dependency>
+-        <!-- Add what your service needs below (JPA + PostgreSQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
++        <!-- Add what your service needs below (JPA + MySQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
+     </dependencies>
+ 
+     <build>
