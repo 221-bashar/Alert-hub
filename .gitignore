@@ -1,0 +1,28 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ / VS Code / Eclipse
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Secrets and local settings: never commit these
+.env
+*.env
+application-local.yml
+application-local.properties
+secrets/
+*.pem
+*.key
+
+# Logs
+*.log
+logs/

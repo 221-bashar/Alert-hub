@@ -1,0 +1,38 @@
+# Who owns which folder. GitHub automatically asks the owner to review
+# any pull request that changes their folder.
+#
+# BEFORE COMMITTING: replace every placeholder (LEAD, MEMBER_B, MEMBER_C) with the
+# person's real GitHub username, written as @username. Everyone listed
+# must have write access to the repo.
+#
+# Order matters: when several lines match a file, the LAST one wins.
+
+# Default: anything not listed below goes to the lead
+*                           @LEAD
+
+# Lead: security + entry (shared contracts, User, Security, gateway, CI, docs)
+/pom.xml                    @LEAD
+/common-shared/             @LEAD
+/user-service/              @LEAD
+/security-service/          @LEAD
+/gateway-service/           @LEAD
+/discovery-service/         @LEAD
+/.github/                   @LEAD
+/docs/                      @LEAD
+/README.md                  @LEAD
+/data/                      @LEAD
+
+# Member B: data + platform (Loader, Evaluation, Logger, Docker + Minikube)
+/loader-service/            @MEMBER_B
+/evaluation-service/        @MEMBER_B
+/logger-service/            @MEMBER_B
+/docker-compose.yml         @MEMBER_B
+/k8s/                       @MEMBER_B
+
+# Member C: the alert pipeline (Metric, Action, Processor, senders, Postman)
+/metric-service/            @MEMBER_C
+/action-service/            @MEMBER_C
+/processor-service/         @MEMBER_C
+/email-sender-service/      @MEMBER_C
+/sms-sender-service/        @MEMBER_C
+/postman/                   @MEMBER_C

@@ -1,0 +1,29 @@
+# Decision log
+
+Every spec gap or design choice, with the reason and who confirmed it.
+At the presentation, this file answers most of the "why did you..." questions.
+
+Status: **open** (not decided yet), **guess** (our working choice, not confirmed), **confirmed** (instructor agreed).
+
+| # | Topic | Decision | Reason | Status / who | Date |
+|---|-------|----------|--------|--------------|------|
+| 1 | Data files & CSV headers | Map from the real CSV headers in `data/`, not the PDF | The PDF has typos (see #16, #17) | guess | |
+| 2 | Auth method | JWT with Spring Security | Stateless, works across services | open | |
+| 3 | SQL database | PostgreSQL (lesson tip) or MySQL (PDF) | | open | |
+| 4 | Same task in many scans | Update the row matched by provider + `task_id` | Re-inserting would multiply every count | open | |
+| 5 | Metric scope | Count only tasks where `owner_id` = the action's owner | A manager's alert should count their own projects | open | |
+| 6 | Threshold met | count >= threshold | | open | |
+| 7 | Admin | `is_admin` flag on users (or an 11th role) | The PDF's role table has no admin | open | |
+| 8 | Metric & action IDs | Auto-increment Long, not UUID | Conditions store metric IDs as integers; a UUID can't be "incremented" | guess | |
+| 9 | Who updates `lastRun` | Processor calls Action's PATCH `/actions/{id}/last-run` after checking | The check happens in the Processor | guess | |
+| 10 | Manual trigger | Skips the time, day and enabled checks; never runs a deleted action | | guess | |
+| 11 | Log transport | Kafka topic `logs` -> Logger -> MongoDB | Same mechanism as the other async messages | guess | |
+| 12 | Email / SMS | Real: Gmail SMTP + Twilio trial | | open | |
+| 13 | Evaluation ties | | | open | |
+| 14 | One DB or one per service | | | open | |
+| 15 | Frontend | Postman only; dashboard optional | | open | |
+| 16 | ClickUp sprint header | Real header is `currant_sprint` | Checked in `clickup_2025_11_03T19_00_00.csv` | confirmed (data file) | 2026-12-09 |
+| 17 | GitHub developer header | Real header is `developer_id` (PDF says `devloper_id`) | Checked in `github_2025_11_03T19_30_00.csv` | confirmed (data file) | 2026-12-09 |
+| 18 | `run_on_time` | 00:00 to 23:30, minutes 00 or 30 only | 24:00 is not a valid time | guess | |
+| 19 | Time zone | Scheduler uses Asia/Jerusalem explicitly | Pods in Minikube run in UTC | guess | |
+| 20 | Permission check | Gateway checks the JWT; each service checks the permission | Defence in depth: a request that skips the gateway is still checked | open | |

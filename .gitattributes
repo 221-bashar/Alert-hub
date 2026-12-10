@@ -1,0 +1,15 @@
+# Same line endings on Windows and Mac, so nobody gets whole-file diffs.
+* text=auto eol=lf
+
+# Windows scripts keep Windows line endings
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary files: never touch
+*.jar binary
+*.png binary
+*.jpg binary
+*.pdf binary
+
+# Data files stay byte-for-byte as delivered
+data/** -text
