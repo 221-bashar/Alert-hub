@@ -44,7 +44,7 @@ Needs Java 21, Maven, Docker Desktop.
 git clone <this repo>
 cd alert-hub
 cp .env.example .env              # fill in your own values
-docker compose up -d              # Kafka, PostgreSQL, MongoDB
+docker compose up -d              # Kafka, MySQL, MongoDB
 mvn clean install                 # builds every module
 ```
 

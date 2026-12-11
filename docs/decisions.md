@@ -9,7 +9,7 @@ Status: **open** (not decided yet), **guess** (our working choice, not confirmed
 |---|-------|----------|--------|--------------|------|
 | 1 | Data files & CSV headers | Map from the real CSV headers in `data/`, not the PDF | The PDF has typos (see #16, #17) | guess | |
 | 2 | Auth method | JWT with Spring Security | Stateless, works across services | open | |
-| 3 | SQL database | PostgreSQL (lesson tip) or MySQL (PDF) | | open | |
+| 3 | SQL database | MySQL 8.4 | The spec requires MySQL | confirmed (spec) | 2026-12-10 |
 | 4 | Same task in many scans | Update the row matched by provider + `task_id` | Re-inserting would multiply every count | open | |
 | 5 | Metric scope | Count only tasks where `owner_id` = the action's owner | A manager's alert should count their own projects | open | |
 | 6 | Threshold met | count >= threshold | | open | |
