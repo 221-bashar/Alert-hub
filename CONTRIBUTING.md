@@ -9,7 +9,7 @@ Change only your own folder. Need something in another service? Open an issue an
 
 | Owner    | Folders |
 |----------|---------|
-| Lead     | `common-shared`, `user-service`, `security-service`, `gateway-service`, `discovery-service`, `.github/`, `docs/`, `README.md`, parent `pom.xml` |
+| Bashar   | `common-shared`, `user-service`, `security-service`, `gateway-service`, `discovery-service`, `.github/`, `docs/`, `README.md`, parent `pom.xml` |
 | Member B | `loader-service`, `evaluation-service`, `logger-service`, `docker-compose.yml`, `k8s/` |
 | Member C | `metric-service`, `action-service`, `processor-service`, `email-sender-service`, `sms-sender-service`, `postman/` |
 
@@ -27,7 +27,7 @@ git push -u origin feature/<service>-<short-description>
 ```
 
 Then open a pull request on GitHub, fill in the template, and wait for one approval.
-Reviewer pairs: Member C reviews the lead, the lead reviews Member B, Member B reviews Member C.
+Reviewer pairs: Member C reviews Bashar, Bashar reviews Member B, Member B reviews Member C.
 Merge with **Squash and merge**, then delete the branch.
 
 - Branch names: `feature/...`, `fix/...`, `test/...`, `docs/...`
@@ -39,7 +39,7 @@ Merge with **Squash and merge**, then delete the branch.
 
 These are contracts everyone depends on.
 - One small PR per change (for example, one new DTO).
-- The lead reviews it and it is merged the same day.
+- It is reviewed and merged the same day.
 - Announce it in the group chat so everyone rebases.
 
 ## 4. When you get a conflict
@@ -76,7 +76,7 @@ spring:
     password: ${MAIL_PASSWORD}
 ```
 
-Put local values in a `.env` file (already in `.gitignore`). If a secret is ever pushed, tell the lead and
+Put local values in a `.env` file (already in `.gitignore`). If a secret is ever pushed, tell the team and
 replace the secret immediately. Deleting the commit is not enough.
 
 ## 7. Board

@@ -12,7 +12,7 @@ every 30 minutes, and sends an email or SMS when a rule is met. MST course proje
 
 | Owner | Services |
 |---|---|
-| Lead | common-shared, User, Security, Gateway, Eureka, CI |
+| Bashar | common-shared, User, Security, Gateway, Eureka, CI |
 | Member B | Loader, Evaluation, Logger, Docker + Minikube |
 | Member C | Metric, Action, Processor, Email sender, SMS sender, Postman collection |
 

@@ -73,7 +73,7 @@ echo "Issues"
 
 # Sprint 0
 issue "[infra] Parent pom + empty module for every service" "svc:infra,type:feature" "$S0" \
-"Owner: lead. Points: 1
+"Owner: Bashar. Points: 1
 
 - [ ] Parent pom with packaging pom, Spring Boot BOM, Spring Cloud BOM, every module listed
 - [ ] Empty Spring Boot app per service on its fixed port (see docs/api-contracts.md)
@@ -81,7 +81,7 @@ issue "[infra] Parent pom + empty module for every service" "svc:infra,type:feat
 - [ ] mvn clean install passes at the root"
 
 issue "[common] common-shared v1: enums, Kafka messages, topics, ErrorResponse" "svc:common,type:feature" "$S0" \
-"Owner: lead. Points: 1
+"Owner: Bashar. Points: 1
 
 - [ ] Label, ActionType, RunDay, Provider, Permission enums (Label values spelled as in the CSVs)
 - [ ] JobMessage, NotificationMessage, LogMessage
@@ -97,25 +97,25 @@ issue "[infra] docker-compose: Kafka, SQL database, MongoDB" "svc:infra,type:fea
 issue "[docs] API contracts for every service" "type:docs" "$S0" \
 "Owner: each service owner, deadline Fri 11 Dec.
 
-- [ ] User + Security + Gateway (lead)
+- [ ] User + Security + Gateway (Bashar)
 - [ ] Loader + Evaluation + Logger (Member B)
 - [ ] Metric + Action + Processor + senders (Member C)"
 
 issue "[docs] Send open questions to the instructor, start decision log" "type:docs" "$S0" \
-"Owner: lead.
+"Owner: Bashar.
 
 - [ ] Questions from Build Guide step 0.1 sent
 - [ ] Answers recorded in docs/decisions.md"
 
 issue "[infra] CI workflow green on main" "svc:infra,type:feature" "$S0" \
-"Owner: lead. Points: 1
+"Owner: Bashar. Points: 1
 
 - [ ] .github/workflows/ci.yml runs mvn verify on every PR
 - [ ] Check named build marked as required in branch protection"
 
 # Sprint 1
 issue "[user] Users, roles and permissions with admin endpoints" "svc:user,type:feature" "$S1" \
-"Owner: lead. Points: 3
+"Owner: Bashar. Points: 3
 
 - [ ] users, role, user_role tables, seeded at startup (admin + Yones)
 - [ ] Passwords stored as BCrypt hashes
@@ -123,7 +123,7 @@ issue "[user] Users, roles and permissions with admin endpoints" "svc:user,type:
 - [ ] Service-layer tests: create user, grant, revoke, permission denied"
 
 issue "[security] Login returns JWT; token validation" "svc:security,type:feature" "$S1" \
-"Owner: lead. Points: 3
+"Owner: Bashar. Points: 3
 
 - [ ] POST /auth/login returns a JWT with userId + permissions
 - [ ] GET /security/validate for other services
@@ -201,7 +201,7 @@ issue "[logger] Logger service" "svc:logger,type:feature" "$S1" \
 
 # Sprint 2
 issue "[gateway] Eureka discovery + API gateway with JWT filter" "svc:gateway,type:feature" "$S2" \
-"Owner: lead. Points: 4
+"Owner: Bashar. Points: 4
 
 - [ ] Every service registers in Eureka; Feign uses service names
 - [ ] Gateway routes /users, /auth, /actions, /metrics, /loader, /evaluation, /logs
@@ -209,7 +209,7 @@ issue "[gateway] Eureka discovery + API gateway with JWT filter" "svc:gateway,ty
 - [ ] Postman uses only the gateway"
 
 issue "[security] Permission check in every service" "svc:security,type:feature" "$S2" \
-"Owner: lead. Points: 2
+"Owner: Bashar. Points: 2
 
 - [ ] Shared filter or helper in common-shared
 - [ ] A user without createAction gets 403 when creating an action"
@@ -292,7 +292,7 @@ issue "[e2e] Full flow through the Minikube URL" "type:test" "$S4" \
 - [ ] Postman collection passes against the gateway in Minikube"
 
 issue "[docs] README" "type:docs" "$S4" \
-"Owner: lead. Points: 2
+"Owner: Bashar. Points: 2
 
 - [ ] Architecture diagram (docs/architecture.md)
 - [ ] How to run locally and on Minikube, ports, topics
