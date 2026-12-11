@@ -1,4 +1,4 @@
-# Local infrastructure for development. Owner: Member B.
+# Local infrastructure for development: Kafka, MySQL, MongoDB. Owner: Member B.
 # Start:  docker compose up -d      Stop:  docker compose down      Wipe data:  docker compose down -v
 # The services themselves run from IntelliJ (or mvn spring-boot:run) on their own ports.
 
@@ -9,19 +9,20 @@ services:
     ports:
       - "9092:9092"
 
-  postgres:
-    image: postgres:16
-    container_name: alerthub-postgres
+  mysql:
+    image: mysql:8.4                   # MySQL, as the spec requires
+    container_name: alerthub-mysql
     environment:
-      POSTGRES_USER: alerthub
-      POSTGRES_PASSWORD: alerthub      # local only; never reuse for anything real
-      POSTGRES_DB: alerthub
+      MYSQL_ROOT_PASSWORD: root        # local only; never reuse for anything real
+      MYSQL_DATABASE: alerthub
+      MYSQL_USER: alerthub
+      MYSQL_PASSWORD: alerthub
     ports:
-      - "5432:5432"
+      - "3306:3306"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U alerthub"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
       interval: 5s
       retries: 10
 
@@ -34,5 +35,5 @@ services:
       - mongo-data:/data/db
 
 volumes:
-  postgres-data:
+  mysql-data:
   mongo-data:

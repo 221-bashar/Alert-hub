@@ -1,7 +1,7 @@
 # API contracts
 
 Each owner fills in their service by **Fri 11 Dec**. After that, changing a contract means a PR
-reviewed by the lead and every consumer listed for that endpoint.
+reviewed by every consumer listed for that endpoint.
 
 Starting point: the endpoints from the spec and the Build Guide. Fix anything that's wrong.
 
@@ -36,7 +36,7 @@ Errors:   400 <when> · 403 <when> · 404 <when>
 Called by: <Postman / which service via Feign>
 ```
 
-## User + Security + Gateway (lead)
+## User + Security + Gateway (Bashar)
 
 | Method + path | Permission | Called by |
 |---|---|---|

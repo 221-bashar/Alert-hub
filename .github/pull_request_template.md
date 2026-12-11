@@ -6,7 +6,7 @@ Closes #
 ## Service(s) touched
 
 - [ ] Only my own service folder
-- [ ] `common-shared` or parent `pom.xml` (the lead must review; announce it in the group chat)
+- [ ] `common-shared` or parent `pom.xml` (keep it small, merge it the same day, announce it in the group chat)
 - [ ] Another owner's folder (explain why below)
 
 ## Author checklist

@@ -4,7 +4,7 @@ server:
 spring:
   application:
     name: gateway-service
-  # Routes come in Sprint 2 (owner: lead). Until then, call each service on its own port.
+  # Routes come in Sprint 2 (owner: Bashar). Until then, call each service on its own port.
 
 eureka:
   client:

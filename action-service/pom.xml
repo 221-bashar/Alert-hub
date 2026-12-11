@@ -38,7 +38,7 @@
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
         </dependency>
-        <!-- Add what your service needs below (JPA + PostgreSQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
+        <!-- Add what your service needs below (JPA + MySQL driver, spring-kafka, OpenFeign, MongoDB, mail...). -->
     </dependencies>
 
     <build>

@@ -12,7 +12,7 @@ every 30 minutes, and sends an email or SMS when a rule is met. MST course proje
 
 | Owner | Services |
 |---|---|
-| Lead | common-shared, User, Security, Gateway, Eureka, CI |
+| Bashar | common-shared, User, Security, Gateway, Eureka, CI |
 | Member B | Loader, Evaluation, Logger, Docker + Minikube |
 | Member C | Metric, Action, Processor, Email sender, SMS sender, Postman collection |
 
@@ -44,7 +44,7 @@ Needs Java 21, Maven, Docker Desktop.
 git clone <this repo>
 cd alert-hub
 cp .env.example .env              # fill in your own values
-docker compose up -d              # Kafka, PostgreSQL, MongoDB
+docker compose up -d              # Kafka, MySQL, MongoDB
 mvn clean install                 # builds every module
 ```
 
