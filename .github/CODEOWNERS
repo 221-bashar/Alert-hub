@@ -2,37 +2,36 @@
 #
 # Every folder has two names: its owner and its reviewer. GitHub never lets you
 # approve your own PR, so the second name is who approves the owner's changes.
-# Reviewer pairs: C reviews Bashar, Bashar reviews B, B reviews C.
+# Reviewer pairs: Yara reviews Bashar, Bashar reviews Lian, Lian reviews Yara.
 #
-# AFTER THE KICKOFF: replace B_USER and C_USER with the real GitHub usernames,
-# then commit. Everyone listed must have write access to the repo.
+# Everyone listed must have write access to the repo.
 
 # Anything not listed below
-*                         @221-bashar @C_USER
+*                         @221-bashar @yarabaloum
 
-# Security + entry (Bashar): shared code, User, Security, Gateway, Eureka, CI, docs
-/pom.xml                  @221-bashar @C_USER
-/common-shared/           @221-bashar @C_USER
-/user-service/            @221-bashar @C_USER
-/security-service/        @221-bashar @C_USER
-/gateway-service/         @221-bashar @C_USER
-/discovery-service/       @221-bashar @C_USER
-/.github/                 @221-bashar @C_USER
-/docs/                    @221-bashar @C_USER
-/README.md                @221-bashar @C_USER
-/data/                    @221-bashar @C_USER
+# Bashar: shared code, User, Security, Gateway, Eureka, CI, docs
+/pom.xml                  @221-bashar @yarabaloum
+/common-shared/           @221-bashar @yarabaloum
+/user-service/            @221-bashar @yarabaloum
+/security-service/        @221-bashar @yarabaloum
+/gateway-service/         @221-bashar @yarabaloum
+/discovery-service/       @221-bashar @yarabaloum
+/.github/                 @221-bashar @yarabaloum
+/docs/                    @221-bashar @yarabaloum
+/README.md                @221-bashar @yarabaloum
+/data/                    @221-bashar @yarabaloum
 
-# Bundle B (data + platform): Loader, Evaluation, Logger, Docker + Minikube
-/loader-service/          @B_USER @221-bashar
-/evaluation-service/      @B_USER @221-bashar
-/logger-service/          @B_USER @221-bashar
-/docker-compose.yml       @B_USER @221-bashar
-/k8s/                     @B_USER @221-bashar
+# Lian (data + platform): Loader, Evaluation, Metric, Docker + Minikube
+/loader-service/          @lian99 @221-bashar
+/evaluation-service/      @lian99 @221-bashar
+/metric-service/          @lian99 @221-bashar
+/docker-compose.yml       @lian99 @221-bashar
+/k8s/                     @lian99 @221-bashar
 
-# Bundle C (the alert pipeline): Metric, Action, Processor, senders, Postman
-/metric-service/          @C_USER @B_USER
-/action-service/          @C_USER @B_USER
-/processor-service/       @C_USER @B_USER
-/email-sender-service/    @C_USER @B_USER
-/sms-sender-service/      @C_USER @B_USER
-/postman/                 @C_USER @B_USER
+# Yara (the alert pipeline): Action, Processor, senders, Logger, Postman
+/action-service/          @yarabaloum @lian99
+/processor-service/       @yarabaloum @lian99
+/email-sender-service/    @yarabaloum @lian99
+/sms-sender-service/      @yarabaloum @lian99
+/logger-service/          @yarabaloum @lian99
+/postman/                 @yarabaloum @lian99

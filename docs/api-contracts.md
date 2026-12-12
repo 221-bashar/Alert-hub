@@ -46,7 +46,7 @@ Called by: <Postman / which service via Feign>
 | GET /users/{id} | services | Evaluation |
 | GET /security/validate | services | Gateway / every service |
 
-## Loader + Evaluation (Member B)
+## Loader + Evaluation (Lian)
 
 | Method + path | Permission | Called by |
 |---|---|---|
@@ -59,7 +59,7 @@ Called by: <Postman / which service via Feign>
 | GET /evaluation/developer/{developer_id}/label-aggregate?since= | triggerEvaluation | Postman |
 | GET /evaluation/developer/{developer_id}/task-amount?since= | triggerEvaluation | Postman |
 
-## Action + Metric (Member C)
+## Metric (Lian) · Action (Yara)
 
 | Method + path | Permission | Called by |
 |---|---|---|
@@ -71,11 +71,11 @@ Called by: <Postman / which service via Feign>
 | POST /actions/{id}/trigger | triggerProcess | Postman |
 | PATCH /actions/{id}/last-run | services | Processor |
 
-## Processor (Member C)
+## Processor (Yara)
 
 No public endpoints. Consumes `jobs`, calls Action, Metric and Loader through Feign, produces to `email` / `sms` / `logs`.
 
-## Logger (Member B) · Senders (Member C)
+## Logger + Senders (Yara)
 
 | Method + path | Permission | Called by |
 |---|---|---|

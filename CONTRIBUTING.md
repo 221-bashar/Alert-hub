@@ -10,8 +10,8 @@ Change only your own folder. Need something in another service? Open an issue an
 | Owner    | Folders |
 |----------|---------|
 | Bashar   | `common-shared`, `user-service`, `security-service`, `gateway-service`, `discovery-service`, `.github/`, `docs/`, `README.md`, parent `pom.xml` |
-| Member B | `loader-service`, `evaluation-service`, `logger-service`, `docker-compose.yml`, `k8s/` |
-| Member C | `metric-service`, `action-service`, `processor-service`, `email-sender-service`, `sms-sender-service`, `postman/` |
+| Lian     | `loader-service`, `evaluation-service`, `metric-service`, `docker-compose.yml`, `k8s/` |
+| Yara     | `action-service`, `processor-service`, `email-sender-service`, `sms-sender-service`, `logger-service`, `postman/` |
 
 `data/` is read-only.
 
@@ -27,7 +27,7 @@ git push -u origin feature/<service>-<short-description>
 ```
 
 Then open a pull request on GitHub, fill in the template, and wait for one approval.
-Reviewer pairs: Member C reviews Bashar, Bashar reviews Member B, Member B reviews Member C.
+Reviewer pairs: Yara reviews Bashar, Bashar reviews Lian, Lian reviews Yara.
 Merge with **Squash and merge**, then delete the branch.
 
 - Branch names: `feature/...`, `fix/...`, `test/...`, `docs/...`

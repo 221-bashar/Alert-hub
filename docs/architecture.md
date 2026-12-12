@@ -53,5 +53,5 @@ flowchart LR
 | Owner | Services |
 |---|---|
 | Bashar | common-shared, User, Security, Gateway, Eureka, CI |
-| Member B | Loader, Evaluation, Logger, Docker + Minikube |
-| Member C | Metric, Action, Processor, Email, SMS, Postman collection |
+| Lian | Loader, Evaluation, Metric, Docker + Minikube |
+| Yara | Action, Processor, Email, SMS, Logger, Postman collection |
