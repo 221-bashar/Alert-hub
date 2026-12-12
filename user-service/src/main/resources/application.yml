@@ -4,6 +4,14 @@ server:
 spring:
   application:
     name: user-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3307/alerthub}
+    username: ${DB_USERNAME:alerthub}
+    password: ${DB_PASSWORD:alerthub}
+  jpa:
+    hibernate:
+      ddl-auto: update        # fine for development; never create-drop on shared data
+    open-in-view: false       # no lazy loading inside controllers; also removes a startup warning
 
 # Off until Sprint 2. Turn on with EUREKA_ENABLED=true once the discovery service runs.
 eureka:
