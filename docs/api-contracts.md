@@ -1,6 +1,6 @@
 # API contracts
 
-Each owner fills in their service by **Fri 11 Dec**. After that, changing a contract means a PR
+Each owner fills in their service by **Mon 14 Dec**. After that, changing a contract means a PR
 reviewed by every consumer listed for that endpoint.
 
 Starting point: the endpoints from the spec and the Build Guide. Fix anything that's wrong.
@@ -38,13 +38,140 @@ Called by: <Postman / which service via Feign>
 
 ## User + Security + Gateway (Bashar)
 
-| Method + path | Permission | Called by |
-|---|---|---|
-| POST /auth/login | anyone | Postman |
-| POST /users · GET /users · DELETE /users/{id} | admin | Postman |
-| POST / DELETE /users/{id}/permissions/{perm} | admin | Postman |
-| GET /users/{id} | services | Evaluation |
-| GET /security/validate | services | Gateway / every service |
+### Shared rules
+
+- **Login is by username.** Passwords are stored as a BCrypt hash, never as plain text, and never returned or logged.
+- **Admin** is an `isAdmin` flag on the user. An admin has all 10 permissions and can also create and delete users and grant and revoke permissions.
+- **Every user has `read`.** It's given when the user is created and can't be revoked.
+- **Token:** a JWT signed with HS256 and `JWT_SECRET`, valid for 1 hour. Clients send it on every call as `Authorization: Bearer <token>`.
+- **Token claims:** `sub` (userId as a string), `username`, `isAdmin`, `permissions` (list of names), `iat`, `exp`. A revoked permission stays in a token until that token expires.
+- **Permission names** come from the `Permission` enum in `common-shared`: `createAction`, `updateAction`, `deleteAction`, `createMetric`, `updateMetric`, `deleteMetric`, `triggerScan`, `triggerProcess`, `triggerEvaluation`, `read`.
+- **Errors:** every error body is `ErrorResponse {timestamp, status, error, message, path}`.
+- **Internal paths:** `/internal/**` and `/security/**` are for service-to-service calls only. The gateway never routes them.
+
+### Tables (user-service)
+
+| Table | Columns |
+|---|---|
+| `users` | id (Long, auto-increment), username (unique), email (unique), phone, password (BCrypt hash), is_admin |
+| `role` | id, role: the 10 permission names, inserted at startup |
+| `user_role` | id, user_id, role_id; each (user_id, role_id) pair appears once |
+
+**Seed data, from the spec:**
+
+| id | username | email | phone | password | isAdmin |
+|---|---|---|---|---|---|
+| 1 | admin | admin@gmail.com | 0505533355 | admin1234 (stored hashed) | true |
+| 1001 | Yones | deraweyones@gmail.com | 0549155448 | **open: the spec doesn't give one** | false |
+
+New users continue from id 1002.
+
+### Security service (8082)
+
+```
+POST /auth/login
+Permission: anyone
+Request:  LoginRequest {username, password}      both @NotBlank
+Response: 200 LoginResponse {token, tokenType: "Bearer", expiresIn: 3600, userId, username, isAdmin, permissions}
+Errors:   400 a field is blank · 401 wrong username or password (same message for both)
+Calls:    user-service GET /internal/users/credentials?username=
+Called by: Postman, through the gateway from Sprint 2
+```
+
+```
+GET /security/validate
+Permission: services only (the gateway doesn't route it)
+Request:  header Authorization: Bearer <token>
+Response: 200 TokenInfo {userId, username, isAdmin, permissions}
+Errors:   401 token missing, badly formed, wrong signature or expired
+Called by: every service through Feign in Sprint 1; in Sprint 2 the gateway checks the token itself with the same JWT_SECRET
+```
+
+### User service (8081)
+
+`UserResponse {id, username, email, phone, isAdmin, permissions}`: the user as the API returns it. It never includes the password.
+
+```
+POST /users
+Permission: admin
+Request:  CreateUserRequest {username, email, phone, password, permissions?}
+          username @NotBlank, 3–50 chars · email @Email · phone 10 digits starting with 05 · password at least 8 chars
+          permissions: optional list of names; read is always added
+Response: 201 UserResponse
+Errors:   400 validation or unknown permission name · 401 no token · 403 not admin · 409 username or email already exists
+Called by: Postman
+```
+
+```
+GET /users
+Permission: admin
+Response: 200 List<UserResponse>
+Errors:   401 · 403 not admin
+Called by: Postman
+```
+
+```
+GET /users/{id}
+Permission: admin
+Response: 200 UserResponse
+Errors:   401 · 403 not admin · 404 no such user
+Called by: Postman
+```
+
+```
+DELETE /users/{id}
+Permission: admin
+Response: 204, and the user's user_role rows are deleted too
+Errors:   401 · 403 not admin · 404 no such user · 400 trying to delete an admin
+Called by: Postman
+```
+
+```
+POST /users/{id}/permissions/{permission}
+Permission: admin
+Response: 200 UserResponse (granting a permission the user already has changes nothing and still returns 200)
+Errors:   400 unknown permission name · 401 · 403 not admin · 404 no such user
+Called by: Postman
+```
+
+```
+DELETE /users/{id}/permissions/{permission}
+Permission: admin
+Response: 200 UserResponse
+Errors:   400 unknown permission, revoking read, or revoking from an admin · 401 · 403 not admin · 404 no such user
+Called by: Postman
+```
+
+```
+GET /internal/users/{id}
+Permission: services only (the gateway doesn't route it)
+Response: 200 UserContact {id, username, email, phone}
+Errors:   404 no such user
+Called by: Evaluation, to find the manager's email
+```
+
+```
+GET /internal/users/credentials?username=
+Permission: services only (the gateway doesn't route it)
+Response: 200 UserCredentials {id, username, passwordHash, isAdmin, permissions}
+Errors:   404 no such username
+Called by: security-service, for login only. Never log this response.
+```
+
+### Gateway (8080, Sprint 2)
+
+| Path | Routed to |
+|---|---|
+| `/auth/**` | security-service (no token needed) |
+| `/users/**` | user-service |
+| `/internal/**`, `/security/**` | not routed: 404 from outside |
+
+Every other route is in the other sections. The gateway checks the token on every route except `/auth/**`, and returns 401 when the token is missing or invalid.
+
+### Still open
+
+- Yones's password: the spec shows "…".
+- What happens to a deleted user's actions and metrics. Suggestion: they stay, and the actions are disabled.
 
 ## Loader + Evaluation (Lian)
 
