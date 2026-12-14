@@ -202,8 +202,101 @@ Every other route is in the other sections. The gateway checks the token on ever
 
 No public endpoints. Consumes `jobs`, calls Action, Metric and Loader through Feign, produces to `email` / `sms` / `logs`.
 
-## Logger + Senders (Yara)
+## Action service (Yara, 8085)
 
-| Method + path | Permission | Called by |
-|---|---|---|
-| GET /logs?service=&level= | read | Postman (demo) |
+### Data
+
+`ActionRequest {ownerId, name, condition, to, actionType, runOnTime, runOnDay, message}`
+`ActionResponse {id, ownerId, name, createDate, condition, to, actionType, runOnTime, runOnDay, message, enabled, lastUpdate, lastRun}`
+
+- `condition`: metric ids, `[[1,2],[3]]` = (1 AND 2) OR 3
+- `actionType`: `SMS` or `EMAIL`
+- `runOnTime`: `00:00` to `23:30`, minutes `00` or `30` only
+- `runOnDay`: `SUNDAY` … `SATURDAY` or `ALL`
+- Deleted actions are never returned.
+
+### Endpoints
+
+```
+POST /actions
+Permission: createAction
+Request:  ActionRequest
+Response: 201 ActionResponse
+Errors:   400 validation failed · 401 · 403
+Called by: Postman
+```
+
+```
+GET /actions
+Permission: read
+Response: 200 List<ActionResponse>
+Errors:   401
+Called by: Postman
+```
+
+```
+GET /actions/{id}
+Permission: read
+Response: 200 ActionResponse
+Errors:   401 · 404 not found or deleted
+Called by: Postman, Processor
+```
+
+```
+PUT /actions/{id}
+Permission: updateAction
+Request:  ActionRequest
+Response: 200 ActionResponse
+Errors:   400 validation failed · 401 · 403 · 404 not found or deleted
+Called by: Postman
+```
+
+```
+PATCH /actions/{id}/enabled?enabled=true|false
+Permission: updateAction
+Response: 200 ActionResponse
+Errors:   401 · 403 · 404 not found or deleted
+Called by: Postman
+```
+
+```
+DELETE /actions/{id}
+Permission: deleteAction
+Response: 204 (soft delete: the row stays, deleted = true)
+Errors:   401 · 403 · 404 not found or deleted
+Called by: Postman
+```
+
+```
+POST /actions/{id}/trigger
+Permission: triggerProcess
+Response: 200, sends JobMessage {actionId, manual: true} to jobs
+Errors:   401 · 403 · 404 not found or deleted
+Called by: Postman
+```
+
+```
+PATCH /actions/{id}/last-run
+Permission: services only
+Response: 204
+Errors:   404 not found
+Called by: Processor
+```
+
+### Scheduler
+
+Every 30 minutes, sends `JobMessage {actionId, manual: false}` to `jobs` for each action that is due now, enabled and not deleted.
+
+## Email + SMS senders (Yara)
+
+No public endpoints. Consume `email` / `sms`, send the message, and send a `LogMessage` to `logs`.
+
+## Logger service (Yara, 8090)
+
+```
+GET /logs?service=&level=
+Permission: read
+Response: 200 List<LogResponse {timestamp, serviceName, logLevel, message}>
+Errors:   401
+Called by: Postman
+```
