@@ -186,24 +186,144 @@ Every other route is in the other sections. The gateway checks the token on ever
 | GET /evaluation/developer/{developer_id}/label-aggregate?since= | triggerEvaluation | Postman |
 | GET /evaluation/developer/{developer_id}/task-amount?since= | triggerEvaluation | Postman |
 
-## Metric (Lian) · Action (Yara)
+## Metric (Lian) 
 
 | Method + path | Permission | Called by |
 |---|---|---|
 | POST /metrics · PUT /metrics/{id} · DELETE /metrics/{id} | createMetric / updateMetric / deleteMetric | Postman |
 | GET /metrics · GET /metrics/{id} · GET /metrics?ids=1,2,3 | read | Postman, Processor, Action |
-| POST /actions · PUT /actions/{id} · DELETE /actions/{id} (soft) | createAction / updateAction / deleteAction | Postman |
-| PATCH /actions/{id}/enabled | updateAction | Postman |
-| GET /actions · GET /actions/{id} | read | Postman, Processor |
-| POST /actions/{id}/trigger | triggerProcess | Postman |
-| PATCH /actions/{id}/last-run | services | Processor |
 
 ## Processor (Yara)
 
 No public endpoints. Consumes `jobs`, calls Action, Metric and Loader through Feign, produces to `email` / `sms` / `logs`.
 
-## Logger + Senders (Yara)
+Action calls:
+- GET /internal/actions/{id}: fetches the action details.
+- PATCH /internal/actions/{id}/last-run: updates lastRun after every check. No request body; the Action service sets it to now.
 
-| Method + path | Permission | Called by |
-|---|---|---|
-| GET /logs?service=&level= | read | Postman (demo) |
+
+## Action service (Yara, 8085)
+
+### Data
+
+`ActionRequest {name, condition, to, actionType, runOnTime, runOnDay, message}`
+`ActionResponse {id, ownerId, name, createDate, condition, to, actionType, runOnTime, runOnDay, message, enabled, lastUpdate, lastRun}`
+
+- `ownerId` is never sent by the client. It is the userId from the caller's token (`sub`).
+- `condition`: metric ids, `[[1,2],[3]]` = (1 AND 2) OR 3
+- `actionType`: `SMS` or `EMAIL`
+- `to`: an email when `actionType` is `EMAIL`, a phone number (10 digits starting with 05) when `SMS`. 400 otherwise
+- `runOnTime`: `00:00` to `23:30`, minutes `00` or `30` only
+- `runOnDay`: `SUNDAY` … `SATURDAY` or `ALL`
+- Deleted actions are never returned.
+
+### Ownership
+
+A regular user can see and modify only their own actions.
+
+An admin can see and modify all actions.
+
+GET /actions returns only the caller's actions, or all actions for an admin.
+
+Accessing another user's action returns 403.
+
+The server always determines ownerId from the JWT, never from the request body.
+
+
+
+### Endpoints
+
+```
+POST /actions
+Permission: createAction
+Request:  ActionRequest
+Response: 201 ActionResponse
+Errors:   400 validation failed or unknown metric id · 401 · 403 · 503 metric-service unavailable
+Calls:    metric-service GET /metrics?ids=
+Called by: Postman
+```
+
+```
+GET /actions
+Permission: read
+Response: 200 List<ActionResponse>: the caller's actions, or all actions for an admin
+Errors:   401
+Called by: Postman
+```
+
+```
+GET /actions/{id}
+Permission: read
+Response: 200 ActionResponse
+Errors:   401 · 403 another user's action · 404 not found or deleted
+Called by: Postman
+```
+
+```
+PUT /actions/{id}
+Permission: updateAction
+Request:  ActionRequest
+Response: 200 ActionResponse
+Errors:   400 validation failed or unknown metric id · 401 · 403 no permission or another user's action · 404 not found or deleted · 503 metric-service unavailable
+Calls:    metric-service GET /metrics?ids=
+Called by: Postman
+```
+
+```
+PATCH /actions/{id}/enabled?enabled=true|false
+Permission: updateAction
+Response: 200 ActionResponse
+Errors:   401 · 403 no permission or another user's action · 404 not found or deleted
+Called by: Postman
+```
+
+```
+DELETE /actions/{id}
+Permission: deleteAction
+Response: 204 (soft delete: the row stays, deleted = true)
+Errors:   401 · 403 no permission or another user's action · 404 not found or deleted
+Called by: Postman
+```
+
+```
+POST /actions/{id}/trigger
+Permission: triggerProcess
+Response: 200, sends JobMessage {actionId, manual: true} to jobs
+Errors:   401 · 403 no permission or another user's action · 404 not found or deleted
+Called by: Postman
+```
+
+### Internal (services only, the gateway doesn't route them)
+
+```
+GET /internal/actions/{id}
+Response: 200 ActionResponse (no ownership check)
+Errors:   404 not found or deleted
+Called by: Processor
+```
+
+```
+PATCH /internal/actions/{id}/last-run
+Request:  none, the server sets lastRun = now
+Response: 204
+Errors:   404 not found
+Called by: Processor, after every completed check
+```
+
+### Scheduler
+
+Every 30 minutes (`:00` and `:30`, time zone Asia/Jerusalem), sends `JobMessage {actionId, manual: false}` to `jobs` for each action that is due now, enabled and not deleted.
+
+## Email + SMS senders (Yara)
+
+No public endpoints. Consume `email` / `sms`, send the message, and send a `LogMessage` to `logs`.
+
+## Logger service (Yara, 8090)
+
+```
+GET /logs?service=&level=
+Permission: read
+Response: 200 List<LogResponse {timestamp, serviceName, logLevel, message}>
+Errors:   401
+Called by: Postman
+```
