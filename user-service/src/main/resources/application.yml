@@ -29,3 +29,8 @@ management:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+
+seed:
+  admin-password: ${ADMIN_PASSWORD:admin1234}
+  yones-password: ${YONES_PASSWORD:123456789}
+
