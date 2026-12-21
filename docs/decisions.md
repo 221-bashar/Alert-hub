@@ -13,7 +13,7 @@ Status: **open** (not decided yet), **guess** (our working choice, not confirmed
 | 4 | Same task in many scans | Update the row matched by provider + `task_id` | Re-inserting would multiply every count | open | |
 | 5 | Metric scope | Count only tasks where `owner_id` = the action's owner | A manager's alert should count their own projects | open | |
 | 6 | Threshold met | count >= threshold | | open | |
-| 7 | Admin | `is_admin` flag on users (or an 11th role) | The PDF's role table has no admin | open | |
+| 7 | Admin | `is_admin` flag on `users`; **no** rows for admin in `user_role`. Validate (AH-21) returns all permissions when `is_admin = true`. | Matches the spec's `user_role` table (no admin rows) and avoids redundant join rows | confirmed (spec) | 2026-12-21 |
 | 8 | Metric & action IDs | Auto-increment Long, not UUID | Conditions store metric IDs as integers; a UUID can't be "incremented" | guess | |
 | 9 | Who updates `lastRun` | Processor calls Action's PATCH `/actions/{id}/last-run` after checking | The check happens in the Processor | guess | |
 | 10 | Manual trigger | Skips the time, day and enabled checks; never runs a deleted action | | guess | |
@@ -27,3 +27,4 @@ Status: **open** (not decided yet), **guess** (our working choice, not confirmed
 | 18 | `run_on_time` | 00:00 to 23:30, minutes 00 or 30 only | 24:00 is not a valid time | guess | |
 | 19 | Time zone | Scheduler uses Asia/Jerusalem explicitly | Pods in Minikube run in UTC | guess | |
 | 20 | Permission check | Gateway checks the JWT; each service checks the permission | Defence in depth: a request that skips the gateway is still checked | open | |
+| 21 | `read` permission for `Yones` | Give `Yones` 5 rows in `user_role`: the 4 from the spec (`createAction`, `updateAction`, `deleteAction`, `triggerScan`) **plus** `read` | Spec p. 4 states "All users have read permission" and our create-user contract always adds `read` | guess | 2026-12-21 |
