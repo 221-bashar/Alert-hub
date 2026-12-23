@@ -9,31 +9,25 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "role")
+@Getter
+@NoArgsConstructor
+
 public class Role {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Setter
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, unique = true)
     private Permission role;
 
-    public Role() {
-    }
 
-    public Long getId() {
-        return id;
-    }
-
-    public Permission getRole() {
-        return role;
-    }
-
-    public void setRole(Permission role) {
-        this.role = role;
-    }
 }
