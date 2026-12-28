@@ -12,14 +12,6 @@ public record CreateUserRequest(@NotBlank @Size(min = 3, max = 50) String userna
                                 @NotBlank @Size(min = 8) String password, List<String> permissions) {
 
 
-
-
-
-
-
-
-
-
 }
 
 
