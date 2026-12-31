@@ -3,6 +3,9 @@ package com.mst.alerthub.user.service;
 import com.mst.alerthub.common.model.Permission;
 import com.mst.alerthub.user.dto.CreateUserRequest;
 import com.mst.alerthub.user.dto.UserResponse;
+import com.mst.alerthub.user.entity.Role;
+import com.mst.alerthub.user.entity.User;
+import com.mst.alerthub.user.entity.UserRole;
 import com.mst.alerthub.user.exception.BadRequestException;
 import com.mst.alerthub.user.exception.ConflictException;
 import com.mst.alerthub.user.repository.RoleRepository;
@@ -47,10 +50,33 @@ public class UserService {
         List<Permission> permissions = toPermissions(request.permissions());
 
         // 4. Build User entity, hash password, set admin = false, save it
-        // 5. Save a UserRole row for each permission
-        // 6. Convert saved User to UserResponse and return it
+        User user = new User();
+        user.setUsername(request.username());
+        user.setEmail(request.email());
+        user.setPhone(request.phone());
+        user.setPasswordHash(passwordEncoder.encode(request.password()));
+        user.setAdmin(false);
+        User saved = userRepository.save(user);
 
-        return null;
+        // 5. Save a UserRole row for each permission
+        for (Permission permission : permissions) {
+            Role role = roleRepository.findByRole(permission)
+                .orElseThrow(() -> new IllegalStateException("Role not found: " + permission));
+            UserRole userRole = new UserRole();
+            userRole.setUser(saved);
+            userRole.setRole(role);
+            userRoleRepository.save(userRole);
+        }
+
+        // 6. Convert saved User to UserResponse and return it
+        return new UserResponse(
+            saved.getId(),
+            saved.getUsername(),
+            saved.getEmail(),
+            saved.getPhone(),
+            saved.isAdmin(),
+            permissions
+        );
     }
 
     private List<Permission> toPermissions(List<String> names) {
