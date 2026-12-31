@@ -8,6 +8,7 @@ import com.mst.alerthub.user.entity.User;
 import com.mst.alerthub.user.entity.UserRole;
 import com.mst.alerthub.user.exception.BadRequestException;
 import com.mst.alerthub.user.exception.ConflictException;
+import com.mst.alerthub.user.exception.NotFoundException;
 import com.mst.alerthub.user.repository.RoleRepository;
 import com.mst.alerthub.user.repository.UserRepository;
 import com.mst.alerthub.user.repository.UserRoleRepository;
@@ -69,14 +70,23 @@ public class UserService {
         }
 
         // 6. Convert saved User to UserResponse and return it
-        return new UserResponse(
-            saved.getId(),
-            saved.getUsername(),
-            saved.getEmail(),
-            saved.getPhone(),
-            saved.isAdmin(),
-            permissions
-        );
+        return toResponse(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public UserResponse getUser(Long id) {
+        User user = userRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("User not found: " + id));
+        return toResponse(user);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserResponse> getAllUsers() {
+        List<UserResponse> result = new ArrayList<>();
+        for (User user : userRepository.findAll()) {
+            result.add(toResponse(user));
+        }
+        return result;
     }
 
     private List<Permission> toPermissions(List<String> names) {
@@ -102,5 +112,26 @@ public class UserService {
         }
 
         return result;
+    }
+
+    private UserResponse toResponse(User user) {
+        List<Permission> permissions;
+        if (user.isAdmin()) {
+            permissions = List.of(Permission.values());
+        } else {
+            permissions = new ArrayList<>();
+            for (UserRole userRole : userRoleRepository.findByUser(user)) {
+                permissions.add(userRole.getRole().getRole());
+            }
+        }
+
+        return new UserResponse(
+            user.getId(),
+            user.getUsername(),
+            user.getEmail(),
+            user.getPhone(),
+            user.isAdmin(),
+            permissions
+        );
     }
 }
