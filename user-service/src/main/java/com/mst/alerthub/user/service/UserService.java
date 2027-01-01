@@ -165,4 +165,27 @@ public class UserService {
             permissions
         );
     }
+
+    @Transactional
+    public UserResponse revokePermission(Long userId, String permissionName) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new NotFoundException("User not found: " + userId));
+
+        if (user.isAdmin()) {
+            throw new BadRequestException("Cannot revoke permissions from an admin user");
+        }
+
+        Permission permission = toPermission(permissionName);
+
+        if (permission == Permission.read) {
+            throw new BadRequestException("read can't be revoked");
+        }
+
+        Role role = roleRepository.findByRole(permission)
+            .orElseThrow(() -> new IllegalStateException("Role not found: " + permission));
+
+        userRoleRepository.deleteByUserAndRole(user, role);
+
+        return toResponse(user);
+    }
 }
