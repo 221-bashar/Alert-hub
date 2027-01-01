@@ -1,6 +1,7 @@
 package com.mst.alerthub.user.service;
 
 import com.mst.alerthub.user.dto.CreateUserRequest;
+import com.mst.alerthub.user.entity.User;
 import com.mst.alerthub.user.exception.BadRequestException;
 import com.mst.alerthub.user.repository.RoleRepository;
 import com.mst.alerthub.user.repository.UserRepository;
@@ -13,20 +14,28 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
 
-    @Mock private UserRepository userRepository;
-    @Mock private RoleRepository roleRepository;
-    @Mock private UserRoleRepository userRoleRepository;
-    @Mock private PasswordEncoder passwordEncoder;
+    @Mock
+    private UserRepository userRepository;
+    @Mock
+    private RoleRepository roleRepository;
+    @Mock
+    private UserRoleRepository userRoleRepository;
+    @Mock
+    private PasswordEncoder passwordEncoder;
 
-    @InjectMocks private UserService userService;
+    @InjectMocks
+    private UserService userService;
 
     @Test
     void createUser_unknownPermission_throwsBadRequest() {
@@ -42,5 +51,20 @@ class UserServiceTest {
             () -> userService.createUser(request)
         );
         assertEquals("unknown permission: createActon", ex.getMessage());
+    }
+
+    @Test
+    void deleteUser_admin_throwsBadRequest() {
+        // arrange: an admin user, and the mock returns it for id 1
+        User admin = new User();
+        admin.setAdmin(true);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(admin));
+
+        // act + assert: deleteUser(1L) throws BadRequestException
+        assertThrows(BadRequestException.class, () -> userService.deleteUser(1L));
+
+        // verify: delete was never called
+        verify(userRoleRepository, never()).deleteByUser(any());
+        verify(userRepository, never()).delete(any());
     }
 }
