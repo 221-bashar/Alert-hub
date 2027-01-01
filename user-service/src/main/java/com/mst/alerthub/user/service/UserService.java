@@ -47,10 +47,8 @@ public class UserService {
             throw new ConflictException("Email already exists: " + request.email());
         }
 
-        // 3. Check permission strings are valid -> if not, throw 400
         List<Permission> permissions = toPermissions(request.permissions());
 
-        // 4. Build User entity, hash password, set admin = false, save it
         User user = new User();
         user.setUsername(request.username());
         user.setEmail(request.email());
@@ -59,7 +57,6 @@ public class UserService {
         user.setAdmin(false);
         User saved = userRepository.save(user);
 
-        // 5. Save a UserRole row for each permission
         for (Permission permission : permissions) {
             Role role = roleRepository.findByRole(permission)
                 .orElseThrow(() -> new IllegalStateException("Role not found: " + permission));
@@ -69,7 +66,6 @@ public class UserService {
             userRoleRepository.save(userRole);
         }
 
-        // 6. Convert saved User to UserResponse and return it
         return toResponse(saved);
     }
 
@@ -89,18 +85,53 @@ public class UserService {
         return result;
     }
 
+    @Transactional
+    public void deleteUser(Long id) {
+        User user = userRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("User not found: " + id));
+
+        if (user.isAdmin()) {
+            throw new BadRequestException("Cannot delete an admin user");
+        }
+
+        userRoleRepository.deleteByUser(user);
+        userRepository.delete(user);
+    }
+
+    @Transactional
+    public UserResponse grantPermission(Long userId, String permissionName) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new NotFoundException("User not found: " + userId));
+
+        Permission permission = toPermission(permissionName);
+
+        Role role = roleRepository.findByRole(permission)
+            .orElseThrow(() -> new IllegalStateException("Role not found: " + permission));
+
+        if (!userRoleRepository.existsByUserAndRole(user, role)) {
+            UserRole userRole = new UserRole();
+            userRole.setUser(user);
+            userRole.setRole(role);
+            userRoleRepository.save(userRole);
+        }
+
+        return toResponse(user);
+    }
+
+    private Permission toPermission(String name) {
+        try {
+            return Permission.valueOf(name);
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException("unknown permission: " + name);
+        }
+    }
+
     private List<Permission> toPermissions(List<String> names) {
         List<Permission> result = new ArrayList<>();
 
         if (names != null) {
             for (String name : names) {
-                Permission permission;
-                try {
-                    permission = Permission.valueOf(name);
-                } catch (IllegalArgumentException e) {
-                    throw new BadRequestException("unknown permission: " + name);
-                }
-
+                Permission permission = toPermission(name);
                 if (!result.contains(permission)) {
                     result.add(permission);
                 }
