@@ -28,3 +28,5 @@ Status: **open** (not decided yet), **guess** (our working choice, not confirmed
 | 19 | Time zone | Scheduler uses Asia/Jerusalem explicitly | Pods in Minikube run in UTC | guess | |
 | 20 | Permission check | Gateway checks the JWT; each service checks the permission | Defence in depth: a request that skips the gateway is still checked | open | |
 | 21 | `read` permission for `Yones` | Give `Yones` 5 rows in `user_role`: the 4 from the spec (`createAction`, `updateAction`, `deleteAction`, `triggerScan`) **plus** `read` | Spec p. 4 states "All users have read permission" and our create-user contract always adds `read` | guess | 2026-12-21 |
+| 22 | Admin in responses | `UserResponse.permissions` lists all permissions for admin | Admin has no `user_role` rows (row 7), but admin may do everything | guess | 2026-12-28 |
+| 23 | Permission names in requests | `List<String>`, checked in the service | A wrong name gets a clear 400 from the service instead of a JSON parse error | guess | 2026-12-28 |
