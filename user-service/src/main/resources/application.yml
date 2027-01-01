@@ -1,5 +1,8 @@
 server:
   port: 8081
+  error:
+    include-message: always
+    include-binding-errors: always
 
 spring:
   application:
@@ -34,3 +37,10 @@ seed:
   admin-password: ${ADMIN_PASSWORD:admin1234}
   yones-password: ${YONES_PASSWORD:123456789}
 
+
+
+  server:
+    port: 8081
+    error:
+      include-message: always
+      include-binding-errors: always

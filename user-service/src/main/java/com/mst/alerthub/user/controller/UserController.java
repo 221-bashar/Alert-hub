@@ -1,8 +1,8 @@
 package com.mst.alerthub.user.controller;
 
+import com.mst.alerthub.user.service.UserService;
 import com.mst.alerthub.user.dto.CreateUserRequest;
 import com.mst.alerthub.user.dto.UserResponse;
-import com.mst.alerthub.user.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
