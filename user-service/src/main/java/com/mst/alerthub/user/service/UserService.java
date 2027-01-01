@@ -103,6 +103,10 @@ public class UserService {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new NotFoundException("User not found: " + userId));
 
+        if (user.isAdmin()) {
+            throw new BadRequestException("Cannot grant permissions to an admin user");
+        }
+
         Permission permission = toPermission(permissionName);
 
         Role role = roleRepository.findByRole(permission)
@@ -119,6 +123,9 @@ public class UserService {
     }
 
     private Permission toPermission(String name) {
+        if (name == null) {
+            throw new BadRequestException("unknown permission: null");
+        }
         try {
             return Permission.valueOf(name);
         } catch (IllegalArgumentException e) {

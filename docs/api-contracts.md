@@ -130,7 +130,7 @@ Called by: Postman
 POST /users/{id}/permissions/{permission}
 Permission: admin
 Response: 200 UserResponse (granting a permission the user already has changes nothing and still returns 200)
-Errors:   400 unknown permission name · 401 · 403 not admin · 404 no such user
+Errors: 400 unknown permission name or granting to an admin · 401 · 403 not admin · 404 no such user
 Called by: Postman
 ```
 
